@@ -1,6 +1,6 @@
 # Reporte — Agente RAG de teoría de números
 
-Versión en Google Docs (una página): <https://docs.google.com/document/d/11Oy2ykT0jjrSb9gOLT9fhvgFU54bZyXBrxAGC-VU66c/edit>
+Versión en PDF (una página más anexo de evidencias): [`REPORTE_ENTREGA.pdf`](REPORTE_ENTREGA.pdf).
 
 ## 1. Dominio y tamaño del corpus
 

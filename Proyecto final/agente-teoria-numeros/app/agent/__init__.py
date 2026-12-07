@@ -1,9 +1,10 @@
-"""Agente ReAct (fase 3), basado en `Agentic programming/project/react` del curso.
+"""Agente ReAct que demuestra enunciados con Lean.
 
-- prompt.py: instrucciones + descripción de herramientas + formato
-  Pensamiento / Acción / Observación / Respuesta final.
-- parse.py:  extrae la acción y sus argumentos (JSON) de la salida de Gemini.
-- loop.py:   bucle hasta Respuesta final o max_pasos. Herramientas:
-             buscar_teoria, buscar_lema, calc.* y verificar_lean.
-             Nunca declara "demostrado" sin LeanResult.ok == True.
+- formalize.py: Gemini traduce el enunciado a Lean 4 y a una propiedad para SymPy.
+- prompt.py:    instrucciones, herramientas y formato
+                Thought / Action / Action Input / Observation / Final Answer.
+- parse.py:     lee cada vuelta del modelo (acción y entrada, o respuesta final).
+- loop.py:      busca contraejemplos y luego corre el bucle con buscar_teoria,
+                buscar_lema, calcular, buscar_contraejemplo y verificar_lean.
+                Nunca declara "verificado" sin LeanResult.ok == True.
 """

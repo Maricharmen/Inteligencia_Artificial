@@ -1,7 +1,6 @@
 """Lee una vuelta del modelo: Thought + Action + Action Input, o Thought + Final Answer.
 
-A diferencia del parser del curso, aquí NO se colapsan los espacios del
-Action Input: las pruebas de Lean dependen de los saltos de línea y la sangría.
+No se colapsan los espacios del Action Input: las pruebas de Lean dependen de los saltos de línea y la sangría.
 """
 
 from __future__ import annotations

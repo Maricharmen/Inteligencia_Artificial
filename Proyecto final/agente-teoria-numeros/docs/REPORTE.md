@@ -1,8 +1,7 @@
 # Agente de teoría de números — reporte del proyecto
 
-> Explica qué hace, cómo funciona por dentro, qué datos usa, qué
-> resultados tiene hoy y qué falta.
-> Estado al 2026-12-06 (fases 0 a 4 completas).
+> Explica qué hace, cómo funciona por dentro, qué datos usa y qué
+> resultados obtiene.
 
 ---
 
@@ -219,7 +218,7 @@ búsqueda de contraejemplos.
 autor y el corpus va dentro del repositorio, (2) al extraer texto de un PDF
 las fórmulas salen rotas y (3) buscábamos material en español.
 
-### Apuntes de Lean — lo que usará el agente
+### Apuntes de Lean — lo que usa el agente
 
 | Archivo | Qué contiene | Chunks |
 |---|---|---|
@@ -293,7 +292,7 @@ Cada verificación tarda entre 7 y 15 segundos (unos 30 la primera vez).
 
 ---
 
-## 9. Resultados actuales
+## 9. Resultados
 
 ### Preguntas al RAG (con Google AI real)
 
@@ -348,46 +347,29 @@ agente-teoria-numeros/
 ├── pruebas/preguntas.yaml← preguntas de prueba para la entrega
 ├── tests/                ← 44 pruebas automáticas
 ├── README.md             ← cómo instalar y correr
-├── docs/                 ← este reporte, el de una página y evidencias/
-└── PENDIENTES.md         ← lista de tareas del equipo
+└── docs/                 ← este reporte, el de una página (md y pdf) y evidencias/
 ```
 
 ---
 
-## 11. Estado y lo que falta
+## 11. Decisiones técnicas
 
-| Fase | Qué | Estado |
-|---|---|---|
-| 0 | Esqueleto, herramientas de cálculo, verificador | ✅ |
-| 1 | Apuntes de teoría, búsqueda, respuestas con citas, abstención, interfaz | ✅ |
-| 2 | Lean instalado, apuntes de Lean (73 chunks indexados, 50 enunciados comprobados contra Mathlib) | ✅ |
-| 3 | El agente que demuestra (`/prove`) y su pestaña en la interfaz | ✅ |
-| 4 | Evidencias (`docs/evidencias/`), reporte de una página (`docs/REPORTE_ENTREGA.md`), README | ✅ (falta confirmar el formato de entrega con el profesor) |
-
-El detalle, con casillas y responsables, está en
-[`PENDIENTES.md`](../PENDIENTES.md).
-
----
-
-## 12. Problemas que encontramos y cómo los resolvimos
-
-| Problema | Causa | Solución |
-|---|---|---|
-| Cargar los apuntes fallaba con "cuota agotada" | La capa gratuita de Google limita los tokens por minuto y mandábamos los 90 chunks juntos | Enviar en lotes de 20 y esperar/reintentar si Google pide pausa |
-| La pregunta "Euclides extendido" se abstenía aunque el tema sí está | Las instrucciones a Gemini eran demasiado estrictas con las palabras exactas | Permitir sinónimos y respuestas parciales, aclarando qué falta |
-| Preguntas absurdas (receta de pastel) pasaban el primer filtro | El umbral inicial (0.55) era una estimación | Calibrarlo con datos reales → 0.65 |
-| `lake build` fallaba con "failed to allocate" | `import Mathlib` carga 5.5 GB por archivo y la máquina tiene 8 GB | Importar solo los módulos de teoría de números |
-| 3 lemas del apunte 07 no existían | Mathlib cambia nombres entre versiones | `Lemas.lean` revisa los 51 nombres automáticamente; se corrigieron |
-| El factorial `n!` no funcionaba en Lean | Esa notación hay que "abrirla" (`open scoped Nat`) | El verificador la agrega siempre |
-| La traducción automática del libro tiene frases raras ("Dejar m ser…") | Traducción por máquina | Glosario de correcciones en el script + revisión de 33 líneas ("Sean $a, b$ enteros", "primo", "Möbius"…) |
-| Al indexar los apuntes de Lean solo salían 22 chunks en vez de 73 | Git en Windows dejó los archivos con saltos de línea CRLF y el chunking no reconocía los bloques de Lean | Normalizar los saltos de línea al leer y fijar LF en `.gitattributes` |
-| Un enunciado del apunte 07 no era el de Mathlib | Se escribió a mano | `scripts/verificar_enunciados.py` compila las 50 firmas contra Mathlib; se corrigió la reciprocidad cuadrática con `p % 4 = 1` |
-| El agente se rendía tras un solo intento con Lean | El modelo daba la respuesta final aunque le quedaban intentos | El sistema no acepta la respuesta final mientras queden intentos y Lean no haya verificado |
-| Una pregunta se quedó esperando más de 5 minutos | Las llamadas a Google no tenían tiempo límite | Timeout de 150 s (Gemini) y 60 s (embeddings), con modelo de respaldo |
+| Decisión | Por qué |
+|---|---|
+| Embeddings en lotes de 20, con espera y reintento | La capa gratuita de Google limita los tokens por minuto |
+| Umbral de abstención 0.65 | Calibrado con preguntas reales (ver sección 7); queda entre las del tema y las ajenas |
+| Instrucciones a Gemini que aceptan sinónimos y respuestas parciales | Así responde aunque la pregunta no use las palabras exactas de los apuntes, y aclara qué falta |
+| Importar solo los módulos de Mathlib de teoría de números | `import Mathlib` carga ~5.5 GB por archivo; con 8 GB de RAM no compila |
+| `open scoped Nat` en cada verificación | Activa la notación `n !` del factorial |
+| `Lemas.lean` y `scripts/verificar_enunciados.py` | Comprueban contra Mathlib que los 51 nombres y las firmas del apunte 07 existen y son correctos |
+| Saltos de línea LF (`.gitattributes`) y normalización al leer | El chunking de los bloques de Lean depende de ellos |
+| El sistema no acepta la respuesta final del agente mientras queden intentos | Evita que el modelo se rinda antes de tiempo |
+| Tiempo límite de 150 s (Gemini) y 60 s (embeddings), con modelo de respaldo | Ninguna pregunta se queda esperando indefinidamente |
+| Glosario de correcciones en `scripts/descargar_raji.py` | Corrige frases de la traducción automática ("Dejar m ser…" → "Sea m…") |
 
 ---
 
-## 13. Cómo probarlo
+## 12. Cómo probarlo
 
 Instrucciones completas en el [`README.md`](../README.md). En resumen:
 
@@ -403,7 +385,7 @@ Lean es opcional para el RAG; hace falta para la parte de demostraciones
 
 ---
 
-## 14. Glosario rápido
+## 13. Glosario rápido
 
 | Término | Significado |
 |---|---|

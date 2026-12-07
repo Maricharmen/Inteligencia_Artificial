@@ -1,7 +1,7 @@
 # Proyecto de Lean (Mathlib)
 
 Aquí vive el proyecto de Lake que usa `app/tools/lean_check.py`.
-Creado el 2026-12-04 con Lean 4 v4.37.0-rc2 / Mathlib v4.37.0-rc2 (ver el README principal, sección "Lean"). Se crea una sola vez en cada máquina.
+Usa Lean 4 v4.37.0-rc2 y Mathlib v4.37.0-rc2 (ver el README principal, sección "Lean 4 + Mathlib"). Mathlib se descarga una sola vez en cada máquina.
 
 El paquete se llama **`Verificar`**, no `lean`: un paquete llamado `lean`
 tendría un módulo raíz `Lean`, que choca con la biblioteca del propio Lean.

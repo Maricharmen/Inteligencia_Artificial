@@ -1,6 +1,6 @@
 # Agente de teoría de números
 
-Proyecto final de RAG: un **agente** que responde preguntas de teoría de
+Proyecto final del curso de Inteligencia Artificial: un sistema **RAG** con un **agente** que responde preguntas de teoría de
 números con evidencia de un corpus, hace los cálculos con **SymPy** y
 verifica demostraciones con **Lean 4 + Mathlib**.
 
@@ -22,19 +22,6 @@ Streamlit (8501) ── HTTP ──> FastAPI (8000)
                                └── Lean 4    → lake env lean (subproceso)
 ```
 
-## Estado
-
-| Fase | Contenido | Estado |
-|---|---|---|
-| 0 | Esqueleto, herramientas SymPy, verificador de Lean, pruebas | ✅ |
-| 1 | Corpus de teoría, `/ingest`, `/query` con citas y abstención, UI | ✅ probado con Google AI; traducción revisada |
-| 2 | Proyecto de Lean con Mathlib y corpus de Lean | ✅ `lake build`, verificador con Lean real, 73 chunks de Lean indexados |
-| 3 | Agente ReAct en `/prove` con traza en la UI | ✅ probado con Gemini y Lean reales |
-| 4 | Evidencias y reporte | ⏳ pendiente |
-
-👉 **La lista detallada de tareas, con casillas y responsables, está en
-[PENDIENTES.md](PENDIENTES.md).**
-
 ## Estructura
 
 ```
@@ -49,7 +36,7 @@ scripts/      descargar_raji.py  calibrar_umbral.py  generar_check_lemas.py  ver
 pruebas/preguntas.yaml
 lean/         proyecto Lake "Verificar" (ver LEEME.md)
 tests/
-PENDIENTES.md lista de tareas del equipo
+docs/         reporte de entrega (md y pdf), reporte completo y evidencias
 ```
 
 ## Instalación (Python)
@@ -82,16 +69,16 @@ revisar el texto a mano. Fuentes y licencias: `data/FUENTES.md`.
 
 ## Lean 4 + Mathlib
 
-Necesita unos 5 GB de disco. Se hace una sola vez por máquina.
+Solo hace falta para la pestaña **Demostrar** (`/prove`); el RAG funciona
+sin Lean. Necesita unos 5 GB de disco y se hace una sola vez por máquina.
 
 1. Instalar `elan` (el gestor de versiones de Lean), siguiendo
    <https://leanprover-community.github.io/get_started.html>.
-2. Crear el proyecto dentro de `lean/` **después** de que exista el repo de
-   git (si no, Lake crea un repo de git anidado dentro de `lean/`):
+2. Descargar Mathlib y compilar el proyecto de `lean/` (la versión de Lean
+   está fijada en `lean/lean-toolchain`):
 
    ```powershell
    cd lean
-   lake +leanprover-community/mathlib4:lean-toolchain init Verificar math
    lake exe cache get
    lake build
    cd ..
@@ -198,8 +185,8 @@ Pestaña **Demostrar** de la UI, o `POST /formalize` y luego `POST /prove`.
    de aquí el enunciado queda **fijo**: el agente solo escribe tácticas.
 2. **Contraejemplos**: SymPy evalúa la propiedad en un rango (p. ej. 0…1000).
    Si falla para algún valor, el veredicto es **refutado** y no se llama a Lean.
-3. **Bucle ReAct** (`app/agent/loop.py`, mismo formato Thought / Action /
-   Observation que `Agentic programming/project/react`). Herramientas:
+3. **Bucle ReAct** (`app/agent/loop.py`, formato Thought / Action /
+   Action Input / Observation). Herramientas:
    `buscar_teoria` (colección `teoria`), `buscar_lema` (colección
    `lean_lemas`), `calcular` (SymPy), `buscar_contraejemplo` y
    `verificar_lean` (`app/tools/lean_check.py`). Si Lean da un error, el

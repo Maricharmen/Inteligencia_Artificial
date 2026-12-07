@@ -1,4 +1,4 @@
-"""Instrucciones del agente ReAct (mismo formato que Agentic programming/project/react)."""
+"""Instrucciones del agente ReAct (formato Thought / Action / Action Input / Observation)."""
 
 from __future__ import annotations
 

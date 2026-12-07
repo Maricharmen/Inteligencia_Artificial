@@ -52,8 +52,8 @@ Un modelo de lenguaje puede escribir una demostración convincente y falsa, así
 confía en él: Gemini traduce el enunciado a Lean 4 (la persona lo confirma), SymPy busca
 contraejemplos y un bucle ReAct busca lemas en `lean_lemas`, escribe la prueba y la compila con
 Lean 4 + Mathlib hasta que pase. En cada vuelta Gemini elige la herramienta por nombre
-(`Action: buscar_lema`, `calcular`, `verificar_lean`…) y Python la ejecuta; la prueba con números la
-corre siempre el sistema. Solo es "verificado" si Lean la acepta; se rechazan `sorry`,
+(`buscar_lema`, `calcular`, `verificar_lean`) y Python la ejecuta; la prueba con números la hace
+siempre el sistema. Solo es "verificado" si Lean la acepta; se rechazan `sorry`,
 `axiom` y `native_decide`.
 
 | Enunciado | Veredicto |
@@ -63,5 +63,4 @@ corre siempre el sistema. Solo es "verificado" si Lean la acepta; se rechazan `s
 | Para todo entero $n$, $6 \mid n^3 - n$ | Verificado por Lean en el primer intento |
 | Wilson para $p = 7$: $7 \mid 6! + 1$ | Verificado por Lean en el primer intento |
 
-Evidencias en `docs/evidencias/`: Streamlit con citas y scores, la misma pregunta con `curl`,
-abstención fuera de dominio, persistencia tras reiniciar y `/prove`.
+Evidencias: ver el anexo del PDF y `docs/evidencias/`.

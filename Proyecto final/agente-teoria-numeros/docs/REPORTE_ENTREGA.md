@@ -51,7 +51,9 @@ FastAPI (`/health`, `/ingest`, `/query`, `/formalize`, `/prove`, `/calc`).
 Un modelo de lenguaje puede escribir una demostración convincente y falsa, así que `/prove` no
 confía en él: Gemini traduce el enunciado a Lean 4 (la persona lo confirma), SymPy busca
 contraejemplos y un bucle ReAct busca lemas en `lean_lemas`, escribe la prueba y la compila con
-Lean 4 + Mathlib hasta que pase. Solo es "verificado" si Lean la acepta; se rechazan `sorry`,
+Lean 4 + Mathlib hasta que pase. En cada vuelta Gemini elige la herramienta por nombre
+(`Action: buscar_lema`, `calcular`, `verificar_lean`…) y Python la ejecuta; la prueba con números la
+corre siempre el sistema. Solo es "verificado" si Lean la acepta; se rechazan `sorry`,
 `axiom` y `native_decide`.
 
 | Enunciado | Veredicto |

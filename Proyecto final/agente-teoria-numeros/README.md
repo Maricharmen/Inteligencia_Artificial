@@ -10,7 +10,7 @@ verifica demostraciones con **Lean 4 + Mathlib**.
 | API | FastAPI | `/health`, `/ingest`, `/query`, `/formalize`, `/prove`, `/calc`, `/tools` |
 | Índice | ChromaDB (persistente) | Colecciones `teoria` y `lean_lemas` |
 | Embeddings | Google AI (`gemini-embedding-001`) | Mismo modelo para chunks y preguntas |
-| Generación | Gemini | Respuestas en español con citas `[n]` |
+| Generación | Gemini (`gemini-3.6-flash`) | Respuestas en español con citas `[n]`; en el agente, elige la herramienta de cada paso |
 | Cálculo | SymPy | Todos los números que reporta el agente |
 | Verificación | Lean 4 + Mathlib | Juez de las demostraciones |
 
@@ -145,7 +145,8 @@ Los apuntes se parten primero por sección (`## 3.05 …`) y luego en
 ventanas de `CHUNK_WORDS` = 300 palabras con `CHUNK_OVERLAP` = 60 de
 solape. Ningún chunk mezcla dos secciones, cada uno empieza con el título
 de su sección y guarda en metadatos `source`, `section` y `url` (la página
-original), lo que hace las citas precisas. El corpus actual da 90 chunks.
+original), lo que hace las citas precisas. La colección `teoria` tiene 90 chunks y
+`lean_lemas` 73 (163 en total).
 Reindexar un archivo borra antes sus chunks viejos.
 
 ## Pruebas
@@ -191,6 +192,7 @@ Pestaña **Demostrar** de la UI, o `POST /formalize` y luego `POST /prove`.
    `lean_lemas`), `calcular` (SymPy), `buscar_contraejemplo` y
    `verificar_lean` (`app/tools/lean_check.py`). Si Lean da un error, el
    agente lo lee como Observation y corrige, hasta `max_intentos`.
+   Quién elige cada herramienta se explica en la sección siguiente.
 4. **Veredicto**, decidido por el sistema y no por el modelo:
    `verificado` solo si Lean aceptó una prueba; `refutado` solo si SymPy
    encontró un contraejemplo; si no, `no_verificado` (y la respuesta lo
@@ -198,3 +200,103 @@ Pestaña **Demostrar** de la UI, o `POST /formalize` y luego `POST /prove`.
 
 Cada intento con Lean tarda 7–15 s, así que `/prove` puede tardar unos
 minutos. Necesita Lean instalado en el servidor (si no, responde 503).
+
+## ¿Quién elige la herramienta?
+
+Depende de la pestaña. No hay un clasificador ni una búsqueda de palabras
+clave en el código: en la **Calculadora** elige la persona, en
+**Demostrar** elige Gemini paso a paso, y en **Preguntar** no se usan
+herramientas (siempre es el mismo camino del RAG).
+
+| Pestaña / endpoint | Quién elige | Cómo se ejecuta |
+|---|---|---|
+| **Preguntar** (`/query`) | Nadie: el camino es fijo | Embedding → top-k en `teoria` → umbral → Gemini con citas |
+| **Calculadora** (`/calc`) | La persona, en un menú | Streamlit pide la lista a `GET /tools`; `POST /calc {"tool", "args"}` llama a `calc.run(tool, args)` |
+| **Demostrar** (`/prove`), paso 2 | El **sistema** (siempre) | Corre `buscar_contraejemplo` con la propiedad que dio la formalización, antes de que Gemini decida nada |
+| **Demostrar** (`/prove`), bucle ReAct | **Gemini**, en cada vuelta | Escribe `Action: <nombre>`; Python ejecuta esa herramienta y le devuelve la `Observation` |
+
+### Cómo decide Gemini en el bucle ReAct
+
+1. **Qué ve.** El prompt del sistema (`app/agent/prompt.py`) lista las
+   cinco herramientas con una descripción y el formato de su entrada. Esa
+   lista sale del diccionario `TOOLS` de `app/agent/loop.py`. Debajo va el
+   enunciado en Lean, ya fijo, y todo lo que pasó en las vueltas
+   anteriores.
+2. **Qué responde.** Una sola vuelta: `Thought` (qué piensa hacer),
+   `Action` (el nombre de una herramienta) y `Action Input` (su entrada).
+   La llamada usa `temperature=0` y se corta en `Observation:` para que el
+   modelo no invente el resultado.
+3. **Quién la ejecuta.** `parse.py` lee el nombre y la entrada.
+   `_Agente.ejecutar` en `loop.py` busca ese nombre en una lista fija de
+   casos (`if accion == "buscar_lema": …`). Si el nombre no existe o el
+   JSON está mal, el error vuelve como `Observation` y el modelo corrige en
+   la siguiente vuelta; la API no truena.
+4. **Segundo nivel, en `calcular`.** El `Action Input` es un JSON
+   `{"herramienta": …, "args": {…}}`. El campo `herramienta` elige una de
+   las 14 funciones de SymPy registradas en `calc.TOOLS`, y `calc.run` la
+   llama con esos argumentos. El modelo nunca ejecuta código propio.
+5. **Quién decide el veredicto.** El sistema, no el modelo: "verificado"
+   solo si `verificar_lean` devolvió OK, y "refutado" solo si
+   `buscar_contraejemplo` encontró un caso.
+
+### Ejemplo: una pregunta de divisibilidad
+
+No existe una herramienta llamada "divisibilidad". La divisibilidad se
+resuelve con piezas distintas según lo que se pida:
+
+| Lo que pide la persona | Herramienta | Quién la elige |
+|---|---|---|
+| "¿Qué es el algoritmo de la división?" | Ninguna: RAG sobre `01_divisibilidad_euclides_induccion.md` | Camino fijo de `/query` |
+| "¿mcd(252, 198) y su combinación lineal?" | `euclides_extendido` (o `mcd`) | La persona en la Calculadora, o Gemini con `calcular` |
+| "¿Cuáles son los factores primos de 360?" | `factorizar` | La persona en la Calculadora, o Gemini con `calcular` |
+| "Demuestra que 6 divide a n³ − n" | `buscar_contraejemplo` → `buscar_lema` → `verificar_lean` | El sistema el primer paso; Gemini los demás |
+
+Recorrido de **"Para todo entero n, 6 divide a n³ − n"** en `/prove`:
+
+1. **Formalizar** (Gemini, `formalize.py`). Devuelve el enunciado en Lean
+   `∀ n : ℤ, 6 ∣ n ^ 3 - n` y la propiedad de Python
+   `(n**3 - n) % 6 == 0`. Para la divisibilidad, el prompt le indica usar
+   `∣` en Lean y `%` o `divide(d, n)` en la propiedad. La persona lo
+   confirma.
+2. **Contraejemplos** (lo hace el sistema, sin preguntarle a Gemini).
+   Evalúa `(n**3 - n) % 6 == 0` para n = −500…500 con un evaluador seguro
+   (`calc.buscar_contraejemplo`). No hay contraejemplo, así que sigue
+   adelante.
+3. **Bucle ReAct.** Traza ilustrativa (la redacta el modelo y varía en
+   cada corrida; la real se ve en la UI y en `docs/evidencias/`):
+
+   ```text
+   Thought: Es divisibilidad con k pequeño; busco cómo pasar de ∣ a restos.
+   Action: buscar_lema
+   Action Input: divisibilidad y resto de la división
+   Observation: [1] 07_mathlib_lemas.md — … `Nat.dvd_iff_mod_eq_zero` (score …) …
+   Thought: En ℤ separo n según su resto módulo 6 y simplifico cada caso.
+   Action: verificar_lean
+   Action Input:
+   intro n
+   have h : n % 6 = 0 ∨ n % 6 = 1 ∨ n % 6 = 2 ∨ n % 6 = 3 ∨ n % 6 = 4 ∨ n % 6 = 5 := by omega
+   rw [Int.dvd_iff_emod_eq_zero]
+   rcases h with h | h | h | h | h | h <;> simp [pow_succ, Int.sub_emod, Int.mul_emod, h]
+   Observation: VERIFICADO por Lean (axiomas: propext, Classical.choice, Quot.sound). Da la Final Answer.
+   ```
+
+   La prueba de esta traza compila con Lean tal como está escrita.
+
+   El modelo eligió `buscar_lema` porque su descripción dice "busca lemas
+   de Mathlib, tácticas y ejemplos de Lean", y `verificar_lean` porque el
+   prompt exige que solo Lean decide si una prueba es correcta.
+4. **Veredicto.** Como Lean aceptó, el sistema marca **verificado**. La UI
+   muestra la prueba exacta, la traza de Thought / Action / Observation y
+   las citas de los lemas usados.
+
+## Documentación y evidencias
+
+- [`docs/REPORTE_ENTREGA.md`](docs/REPORTE_ENTREGA.md) y su
+  [PDF](docs/REPORTE_ENTREGA.pdf): el reporte de una página que pide el
+  proyecto, con un anexo de evidencias.
+- [`docs/REPORTE.md`](docs/REPORTE.md): el reporte completo, con
+  diagramas, resultados y decisiones técnicas.
+- `docs/evidencias/`: capturas de `/docs`, Streamlit con citas, la misma
+  pregunta con `curl`, la abstención, la persistencia tras reiniciar y
+  `/prove`. `docs/videoRAG.mp4`: video de la demo.
+- `data/FUENTES.md`: fuentes y licencias del corpus.

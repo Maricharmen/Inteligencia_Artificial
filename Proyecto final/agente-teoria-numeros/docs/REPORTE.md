@@ -179,6 +179,52 @@ Resultados reales (Gemini + Lean, 2026-12-06):
 
 Cada demostración tarda entre 1 y 3 minutos.
 
+### 4.5 ¿Quién elige qué herramienta usar?
+
+El sistema tiene herramientas (buscar en los apuntes, buscar lemas,
+calcular con SymPy, probar con números, verificar con Lean), pero **no
+todas las elige la misma pieza**:
+
+| Dónde | Quién elige | Cómo |
+|---|---|---|
+| Pestaña **Preguntar** | Nadie: siempre el mismo camino | Buscar en los apuntes → filtro 0.65 → Gemini con citas |
+| Pestaña **Calculadora** | **La persona** | Escoge la herramienta en un menú y escribe los números |
+| **Demostrar**, prueba con números | **El sistema**, siempre y primero | Antes de que el modelo haga nada |
+| **Demostrar**, el resto | **Gemini**, paso a paso | Escribe el nombre de la herramienta; Python la ejecuta |
+
+En **Demostrar**, Gemini recibe en sus instrucciones la lista de
+herramientas con una frase que dice para qué sirve cada una. En cada
+vuelta responde con tres líneas:
+
+```text
+Thought: lo que piensa hacer
+Action: el nombre de una herramienta (por ejemplo buscar_lema)
+Action Input: lo que le pasa a esa herramienta
+```
+
+El programa lee el nombre, ejecuta **esa** herramienta y le devuelve el
+resultado como `Observation`. Gemini lo lee y decide la siguiente acción.
+Si escribe un nombre que no existe, recibe el error como `Observation` y
+lo corrige. Gemini nunca ejecuta código por su cuenta: solo puede escoger
+entre las herramientas de la lista, y para `calcular` escoge además una
+de las 14 funciones de SymPy por nombre (por ejemplo
+`{"herramienta": "mcd", "args": {"a": 252, "b": 198}}`).
+
+**Ejemplo con divisibilidad.** No hay una herramienta llamada
+"divisibilidad"; según la pregunta se usa una pieza distinta:
+
+| Lo que se pide | Qué se usa | Quién lo elige |
+|---|---|---|
+| "¿Qué es el algoritmo de la división?" | Búsqueda en los apuntes del capítulo 1 | Camino fijo de Preguntar |
+| "mcd de 252 y 198 como combinación lineal" | `euclides_extendido` | La persona (Calculadora) o Gemini (`calcular`) |
+| "Demuestra que 6 divide a n³ − n" | Prueba con números → `buscar_lema` → `verificar_lean` | El sistema la primera; Gemini las demás |
+
+En el último caso, la traducción a Lean da `∀ n : ℤ, 6 ∣ n ^ 3 - n` y la
+propiedad `(n**3 - n) % 6 == 0`. El sistema la prueba de −500 a 500 sin
+encontrar contraejemplo. Después Gemini busca lemas de divisibilidad,
+escribe una prueba por casos según el resto de n entre 6 y la manda a
+`verificar_lean`. Como Lean la acepta, el veredicto es **verificado**.
+
 ---
 
 ## 5. Las piezas del sistema
@@ -397,10 +443,12 @@ Lean es opcional para el RAG; hace falta para la parte de demostraciones
 | **Corpus** | El conjunto de documentos que el sistema puede consultar |
 | **Embedding** | Lista de números que representa el significado de un texto |
 | **Gemini** | Modelo de lenguaje de Google que redacta las respuestas |
+| **Herramienta** | Función que el agente puede pedir: buscar, calcular, probar con números o verificar con Lean |
 | **Lean** | Verificador formal de demostraciones |
 | **Lema** | Teorema pequeño que se usa para demostrar otros |
 | **Mathlib** | Biblioteca de matemáticas de Lean (miles de teoremas ya demostrados) |
 | **RAG** | Buscar primero en documentos y luego generar la respuesta con ellos |
+| **ReAct** | Formato del agente: piensa (Thought), elige una herramienta (Action), lee el resultado (Observation) y repite |
 | **Score** | Qué tan parecido es un fragmento a la pregunta (0 a 1) |
 | **SymPy** | Librería de Python para cálculos matemáticos exactos |
 | **Táctica** | Instrucción de Lean para avanzar en una demostración |

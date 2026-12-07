@@ -2,7 +2,7 @@
 
 ## 1. Trabajo realizado
 
-Se evaluó el comportamiento del algoritmo de agrupamiento no supervisado **K-medias** (*K-Means*) implementado en scikit-learn, tomando como punto de partida el cuaderno de trabajo `01 K-medias.ipynb` y trabajando sobre una copia ejecutable en **Google Colab** (`ejercicio-01-kmedias.ipynb`). El cuaderno original del repositorio no fue modificado.
+Se evaluó el comportamiento del algoritmo de agrupamiento no supervisado **K-medias** (*K-Means*) implementado en scikit-learn, tomando como punto de partida el cuaderno de trabajo `01 K-medias.ipynb` y trabajando sobre una copia ejecutable en **Google Colab** (`E1_K-medias.ipynb`). El cuaderno original del repositorio no fue modificado.
 
 El experimento constó de dos etapas comparativas sobre 2000 instancias sintéticas generadas en 2D:
 1. **Corrida Original (Géron):** Ejecución sin alteraciones de los 5 centros originales (`blob_centers`) y sus desviaciones (`blob_std`), evaluando el diagrama de dispersión (*scatter*), el diagrama de fronteras de decisión de Voronoi ($k = 5$), la curva de inercia (*método del codo*) y la curva de coeficientes de silueta para $k \in [1, 9]$.

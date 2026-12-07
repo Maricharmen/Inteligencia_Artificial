@@ -17,7 +17,7 @@ ejercicio está en la carpeta de su tema, con el enunciado
 | Ejercicio_7 | Clustering con k-medias | [Clustering K-medias/Ejercicio 1](Clustering%20K-medias/Ejercicio%201) | [notebook](Clustering%20K-medias/Ejercicio%201/E1_K-medias.ipynb), [PDF](Clustering%20K-medias/Ejercicio%201/Ejercicio1_ClusteringK-medias.pdf), [reporte](Clustering%20K-medias/Ejercicio%201/reporte-ejercicio-01.md) |
 | Ejercicio_8 | Q-learning (Cliff Walking) | [Q-learning/Ejercicio 1](Q-learning/Ejercicio%201) | [código](Q-learning/Ejercicio%201/solucion-01), [reporte](Q-learning/Ejercicio%201/reporte-ejercicio-01.md) |
 | Ejercicio_9 | Razonamiento lógico | [Razonamiento Logico/Ejercicio 1](Razonamiento%20Logico/Ejercicio%201) | [código](Razonamiento%20Logico/Ejercicio%201/solucion-01), [reporte](Razonamiento%20Logico/Ejercicio%201/reporte-ejercicio-01.md) |
-| Ejercicio_10 | Visión computacional (YOLO) | Pendiente | — |
+| Ejercicio_10 | Visión computacional (YOLO) | [Visión computacional/Ejercicio 1](Visión%20computacional/Ejercicio%201) | [notebook](Visión%20computacional/Ejercicio%201/ejercicio-01-yolo.ipynb), [reporte](Visión%20computacional/Ejercicio%201/reporte-ejercicio-01.md) |
 
 ## Proyecto final
 

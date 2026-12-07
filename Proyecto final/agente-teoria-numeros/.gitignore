@@ -1,0 +1,25 @@
+# Secretos
+.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Índice de Chroma (se regenera con /ingest)
+chroma/
+
+# HTML descargado por scripts/descargar_raji.py
+.cache/
+
+# Lean: Mathlib descargada (varios GB) y archivos que genera el agente
+lean/.lake/
+lean/tmp/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+desktop.ini

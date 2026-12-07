@@ -1,0 +1,7 @@
+Después de detener y volver a arrancar uvicorn (sin volver a indexar):
+
+PS> curl.exe http://localhost:8000/health
+{"status":"ok","google_api_key":true,"chroma":{"teoria":90,"lean_lemas":73},"lean":true}
+
+PS> curl.exe http://localhost:8000/sources
+{"teoria":{"01_divisibilidad_euclides_induccion.md":21,"02_numeros_primos.md":17,"03_congruencias_fermat_euler_tcr.md":16,"04_funciones_aritmeticas.md":13,"05_raices_primitivas_residuos_cuadraticos.md":23},"lean_lemas":{"06_lean_tacticas.md":7,"07_mathlib_lemas.md":58,"08_ejemplos_lean.md":8}}

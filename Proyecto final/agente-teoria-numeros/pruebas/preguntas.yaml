@@ -1,0 +1,29 @@
+# Preguntas de prueba para la entrega (se completan cuando exista el corpus).
+
+query:                     # /query: 3 del tema + 1 imposible
+  - pregunta: "¿Qué dice el pequeño teorema de Fermat?"
+    espera: respuesta con citas
+  - pregunta: "¿Cómo funciona el algoritmo de Euclides extendido?"
+    espera: respuesta con citas
+  - pregunta: "¿Cuándo tiene solución una congruencia lineal ax ≡ b (mod m)?"
+    espera: respuesta con citas
+  - pregunta: "¿Quién ganó el mundial de futbol de 2022?"
+    espera: abstención         # filtro 1: score 0.522 < MIN_SCORE
+  - pregunta: "¿Qué es una curva elíptica?"
+    espera: abstención         # filtro 1: score 0.599 (tema cercano, fuera del corpus)
+  - pregunta: "¿Qué dice la hipótesis de Riemann?"
+    espera: abstención         # filtro 2: score 0.662, pero Gemini ve que no está en los fragmentos
+
+prove:                     # /prove: enunciados verdaderos y uno falso
+  - enunciado: "Para todo entero n, 6 divide a n³ − n"
+    espera: verificado
+  - enunciado: "Para todo natural n, n² + n es par"
+    espera: verificado
+  - enunciado: "Todo número impar mayor que 1 es primo"
+    espera: contraejemplo (9) y no verificado
+
+calc:                      # cálculos que deben salir de SymPy
+  - pregunta: "¿Cuál es el inverso de 7 módulo 26?"
+    espera: 15
+  - pregunta: "¿Cuánto vale 3^100 mod 7?"
+    espera: 4

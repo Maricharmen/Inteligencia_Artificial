@@ -1,0 +1,15 @@
+# Probado con Python 3.12.10 en Windows 11 (2026-11-30)
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+streamlit==1.67.0
+chromadb==1.5.9
+google-genai==3.6.1
+sympy==1.14.0
+python-dotenv==1.2.4
+httpx==0.29.0
+PyYAML==6.0.4
+pydantic==2.14.4
+pytest==9.2.0
+beautifulsoup4==4.15.0
+python-multipart==0.0.34
+pypdf==7.2.0
